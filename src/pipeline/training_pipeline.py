@@ -106,31 +106,45 @@ def run_training():
     # Predictions
     preds_reg = rf_reg.predict(X_test_r)
 
-    # Scatter plot actual vs predicted
-    plt.figure(figsize=(6, 6))
-    sns.scatterplot(x=y_test_r, y=preds_reg, alpha=0.5)
-    plt.plot([min(y_test_r.min(), preds_reg.min()), max(y_test_r.max(), preds_reg.max())],
-             [min(y_test_r.min(), preds_reg.min()), max(y_test_r.max(), preds_reg.max())],
-             "r--")
-    plt.xlabel("Actual Yield")
-    plt.ylabel("Predicted Yield")
-    plt.title("🌾 Regression: Actual vs Predicted")
-    plt.tight_layout()
-    scatter_path = os.path.join(plot_dir, "regression_actual_vs_predicted.png")
-    plt.savefig(scatter_path)
-    plt.show()
-    plt.close()
-    print(f"📊 Regression scatter plot saved at: {scatter_path}")
-
     # Regression metrics
     test_r2 = r2_score(y_test_r, preds_reg)
     mse = mean_squared_error(y_test_r, preds_reg)
-    rmse = (mse ** 0.5)
-    metrics_df = pd.DataFrame({"R² Score": [test_r2], "RMSE": [rmse]})
-    metrics_reg_path = os.path.join(plot_dir, "regression_metrics.csv")
-    metrics_df.to_csv(metrics_reg_path, index=False)
-    print(f"📑 Regression metrics saved at: {metrics_reg_path}")
-    print(metrics_df.round(4))
+    rmse = np.sqrt(mse)
+
+       # Scatter plot actual vs predicted
+    plt.figure(figsize=(7, 7))
+    sns.scatterplot(x=y_test_r, y=preds_reg, alpha=0.6, color='blue', label='Predicted vs Actual Points')
+
+    # Perfect prediction line (y = x)
+    min_val = min(y_test_r.min(), preds_reg.min())
+    max_val = max(y_test_r.max(), preds_reg.max())
+    plt.plot([min_val, max_val], [min_val, max_val], "r--", label="Perfect Prediction Line (y = x)")
+
+    # Labels and title
+    plt.xlabel("Actual Yield (kg/ha)", fontsize=12)
+    plt.ylabel("Predicted Yield (kg/ha)", fontsize=12)
+    plt.title("🌾 Regression: Actual vs Predicted Yield", fontsize=14)
+    plt.legend(loc="upper left")
+    plt.grid(True, linestyle="--", alpha=0.6)
+
+    # Annotate metrics (moved to bottom-right for better visibility)
+    textstr = f"$R^2$: {test_r2:.4f}\nRMSE: {rmse:.2f}"
+    plt.text(
+        0.95, 0.05, textstr,
+        transform=plt.gca().transAxes,
+        fontsize=11,
+        color='black',
+        verticalalignment='bottom',
+        horizontalalignment='right',
+        bbox=dict(boxstyle='round,pad=0.5', facecolor='lightyellow', edgecolor='gray', alpha=0.9)
+    )
+
+    # Save and show plot
+    plt.tight_layout()
+    scatter_path = os.path.join(plot_dir, "regression_actual_vs_predicted.png")
+    plt.savefig(scatter_path, dpi=300)
+    plt.show()
+
 
     print("\n🎉 All models trained, evaluated, and saved successfully!")
 
